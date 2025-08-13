@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Speech to Text</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 2rem; }
+    #output { margin-top: 1rem; font-size: 1.2rem; }
+    button { font-size: 1rem; padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Speech to Text</h1>
+  <button id="start-btn">Start Recording</button>
+  <p id="output">Press the button and speak.</p>
+
+  <script>
+    const output = document.getElementById('output');
+    const btn = document.getElementById('start-btn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      output.textContent = 'Sorry, your browser does not support Speech Recognition.';
+      btn.disabled = true;
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map(r => r[0].transcript)
+          .join('');
+        output.textContent = transcript;
+      };
+
+      recognition.onerror = (event) => {
+        output.textContent = 'Error: ' + event.error;
+      };
+
+      btn.onclick = () => {
+        recognition.start();
+        output.textContent = 'Listening…';
+      };
+    }
+  </script>
+</body>
+</html>
